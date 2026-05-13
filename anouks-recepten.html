@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anouk's Recepten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #7F77DD; --purple-light: #EEEDFE; --purple-mid: #AFA9EC; --purple-dark: #534AB7;
+    --text: #1a1a1a; --text-muted: #6b6b6b; --bg: #f5f4f0; --bg-card: #ffffff;
+    --border: rgba(0,0,0,0.1); --border-hover: rgba(127,119,221,0.4); --radius: 12px;
+  }
+  body { font-family: 'DM Sans', sans-serif; color: var(--text); background: var(--bg); min-height: 100vh; }
+
+  /* NAV */
+  nav { display:flex; align-items:center; justify-content:space-between; padding:1.25rem 2rem; background:var(--bg-card); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50; gap:1rem; flex-wrap:wrap; }
+  .logo { font-family:'Playfair Display',serif; font-size:22px; font-weight:600; letter-spacing:-0.5px; text-decoration:none; color:var(--text); white-space:nowrap; }
+  .logo span { color:var(--purple); }
+  .nav-right { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .search-wrap { display:flex; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:999px; padding:8px 16px; width:260px; }
+  .search-wrap svg { flex-shrink:0; color:var(--text-muted); }
+  .search-wrap input { background:none; border:none; outline:none; font-size:14px; color:var(--text); width:100%; font-family:'DM Sans',sans-serif; }
+  .search-wrap input::placeholder { color:var(--text-muted); }
+  .sort-select { background:var(--bg); border:1px solid var(--border); border-radius:999px; padding:8px 14px; font-size:13px; font-family:'DM Sans',sans-serif; color:var(--text); cursor:pointer; outline:none; }
+  .btn-add { display:inline-flex; align-items:center; gap:6px; background:var(--purple); color:#fff; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:500; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; white-space:nowrap; transition:background .15s; }
+  .btn-add:hover { background:var(--purple-dark); }
+  .nav-count { font-size:13px; color:var(--text-muted); white-space:nowrap; }
+
+  /* HERO */
+  .hero { display:grid; grid-template-columns:1fr 1fr; min-height:360px; margin:2rem; border-radius:var(--radius); overflow:hidden; border:1px solid var(--border); }
+  .hero-content { background:var(--bg-card); padding:3rem; display:flex; flex-direction:column; justify-content:center; gap:1rem; }
+  .hero-tag { display:inline-block; font-size:11px; font-weight:500; letter-spacing:2px; text-transform:uppercase; color:var(--purple-dark); background:var(--purple-light); padding:4px 14px; border-radius:999px; width:fit-content; }
+  .hero-title { font-family:'Playfair Display',serif; font-size:32px; line-height:1.2; font-weight:600; }
+  .hero-title em { font-style:italic; color:var(--purple); }
+  .hero-meta { display:flex; gap:1.25rem; font-size:13px; color:var(--text-muted); }
+  .hero-desc { font-size:14px; color:var(--text-muted); line-height:1.6; max-width:380px; }
+  .hero-btn { display:inline-flex; align-items:center; gap:8px; background:var(--purple); color:#fff; padding:10px 20px; border-radius:999px; font-size:14px; font-weight:500; width:fit-content; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; margin-top:4px; transition:background .15s; }
+  .hero-btn:hover { background:var(--purple-dark); }
+  .hero-visual { background:var(--purple-mid); display:flex; align-items:center; justify-content:center; font-size:80px; position:relative; overflow:hidden; cursor:pointer; }
+  .hero-visual::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(45deg,rgba(255,255,255,0.05) 0,rgba(255,255,255,0.05) 1px,transparent 1px,transparent 22px); }
+  .hero-visual img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+  .hero-change-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .2s; z-index:2; flex-direction:column; gap:8px; color:#fff; font-size:13px; font-weight:500; }
+  .hero-visual:hover .hero-change-overlay { opacity:1; }
+  .hero-change-overlay svg { width:28px; height:28px; }
+
+  /* CATS */
+  .cats-bar { display:flex; gap:8px; padding:0 2rem; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-top:1.75rem; }
+  .cats-bar::-webkit-scrollbar { display:none; }
+  .cat-btn { white-space:nowrap; padding:7px 16px; border-radius:999px; border:1px solid var(--border); background:var(--bg-card); font-size:13px; font-weight:500; cursor:pointer; transition:all .15s; color:var(--text); font-family:'DM Sans',sans-serif; }
+  .cat-btn:hover, .cat-btn.active { background:var(--purple-light); border-color:var(--purple-mid); color:var(--purple-dark); }
+
+  /* SECTION */
+  .section { padding:0 2rem; margin-top:2rem; padding-bottom:3rem; }
+  .section-header { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:1.25rem; }
+  .section-title { font-family:'Playfair Display',serif; font-size:22px; font-weight:600; }
+  .section-count { font-size:13px; color:var(--text-muted); }
+
+  /* GRID */
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; }
+  .card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; cursor:pointer; transition:border-color .15s, transform .15s; }
+  .card:hover { border-color:var(--border-hover); transform:translateY(-2px); }
+  .card-img { height:130px; display:flex; align-items:center; justify-content:center; font-size:44px; position:relative; overflow:hidden; }
+  .card-img img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+  .card-body { padding:10px 14px 14px; }
+  .card-cat { font-size:10px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); margin-bottom:5px; }
+  .card-title { font-family:'Playfair Display',serif; font-size:15px; font-weight:600; line-height:1.3; color:var(--text); }
+  .no-results { text-align:center; padding:4rem 2rem; color:var(--text-muted); font-size:15px; grid-column:1/-1; }
+
+  /* MODAL BASE */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:100; align-items:center; justify-content:center; padding:2rem; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--bg-card); border-radius:16px; max-width:600px; width:100%; max-height:88vh; overflow-y:auto; padding:2rem; position:relative; }
+  .modal-close { position:absolute; top:1rem; right:1rem; background:var(--bg); border:1px solid var(--border); border-radius:999px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px; color:var(--text-muted); line-height:1; }
+  .modal-close:hover { color:var(--text); }
+
+  /* DETAIL MODAL */
+  .modal-hero-img { width:100%; height:200px; object-fit:cover; border-radius:10px; margin-bottom:1.25rem; }
+  .modal-emoji { font-size:52px; margin-bottom:1rem; }
+  .modal-tag { font-size:10px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--purple-dark); background:var(--purple-light); padding:3px 12px; border-radius:999px; display:inline-block; margin-bottom:10px; }
+  .modal-title { font-family:'Playfair Display',serif; font-size:26px; font-weight:600; line-height:1.2; margin-bottom:1.25rem; }
+  .modal-text { font-size:14px; line-height:1.9; color:var(--text-muted); white-space:pre-wrap; }
+  .modal-actions { display:flex; gap:8px; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border); flex-wrap:wrap; }
+  .modal-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:999px; font-size:13px; font-weight:500; cursor:pointer; border:1px solid var(--border); background:var(--bg); font-family:'DM Sans',sans-serif; color:var(--text); transition:all .15s; }
+  .modal-btn:hover { border-color:var(--purple-mid); background:var(--purple-light); color:var(--purple-dark); }
+  .modal-btn.primary { background:var(--purple); color:#fff; border-color:var(--purple); }
+  .modal-btn.primary:hover { background:var(--purple-dark); border-color:var(--purple-dark); }
+  .modal-btn.danger { color:#e05252; }
+  .modal-btn.danger:hover { background:#fff0f0; border-color:#f0b0b0; }
+
+  /* FORM MODAL */
+  .form-title { font-family:'Playfair Display',serif; font-size:22px; font-weight:600; margin-bottom:1.5rem; }
+  .form-group { margin-bottom:1.1rem; }
+  .form-label { display:block; font-size:13px; font-weight:500; margin-bottom:6px; color:var(--text-muted); }
+  .form-input, .form-textarea, .form-select { width:100%; padding:10px 14px; border:1px solid var(--border); border-radius:8px; font-size:14px; font-family:'DM Sans',sans-serif; color:var(--text); background:var(--bg); outline:none; transition:border-color .15s; }
+  .form-input:focus, .form-textarea:focus, .form-select:focus { border-color:var(--purple-mid); }
+  .form-textarea { min-height:180px; resize:vertical; line-height:1.6; }
+  .form-select { cursor:pointer; }
+  .form-img-preview { width:100%; height:140px; border-radius:8px; object-fit:cover; margin-bottom:8px; display:none; }
+  .form-img-preview.visible { display:block; }
+  .form-img-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:8px; border:1px dashed var(--border); background:var(--bg); font-size:13px; cursor:pointer; color:var(--text-muted); font-family:'DM Sans',sans-serif; transition:all .15s; width:100%; justify-content:center; }
+  .form-img-btn:hover { border-color:var(--purple-mid); color:var(--purple-dark); }
+  .form-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid var(--border); }
+  .cat-checkboxes { display:flex; flex-wrap:wrap; gap:8px; }
+  .cat-check { display:none; }
+  .cat-check-label { padding:6px 14px; border-radius:999px; border:1px solid var(--border); font-size:13px; cursor:pointer; transition:all .15s; user-select:none; }
+  .cat-check:checked + .cat-check-label { background:var(--purple-light); border-color:var(--purple-mid); color:var(--purple-dark); }
+
+  /* FOOTER */
+  footer { text-align:center; padding:2rem; font-size:13px; color:var(--text-muted); border-top:1px solid var(--border); background:var(--bg-card); margin-top:2rem; }
+  footer span { color:var(--purple); }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%); background:#1a1a1a; color:#fff; padding:10px 20px; border-radius:999px; font-size:13px; z-index:200; opacity:0; transition:opacity .3s; pointer-events:none; }
+  .toast.show { opacity:1; }
+
+  @media(max-width:700px) {
+    .hero { grid-template-columns:1fr; } .hero-visual { display:none; }
+    nav { flex-wrap:wrap; } .search-wrap { width:100%; }
+    .hero-content { padding:2rem; } .hero-title { font-size:26px; }
+    .section, .hero { margin-left:1rem; margin-right:1rem; } .cats-bar { padding:0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">Anouk's <span>Recepten</span></a>
+  <div class="nav-right">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Zoek recepten…" oninput="filterRecipes()">
+    </div>
+    <select class="sort-select" id="sortSelect" onchange="renderGrid()">
+      <option value="default">Volgorde: Standaard</option>
+      <option value="az">A → Z</option>
+      <option value="za">Z → A</option>
+      <option value="cat">Op categorie</option>
+      <option value="newest">Nieuwste eerst</option>
+    </select>
+    <button class="btn-add" onclick="openAddModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Recept toevoegen
+    </button>
+    <div class="nav-count" id="navCount">63 recepten</div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">Mijn recepten</div>
+    <h1 class="hero-title">Anouk's <em>favoriete</em> recepten</h1>
+    <div class="hero-meta">
+      <span>📚 <span id="heroCount">63</span> recepten</span>
+      <span>❤️ Mijn collectie</span>
+    </div>
+    <p class="hero-desc">Mijn favoriete receptjes!</p>
+    <button class="hero-btn" onclick="document.getElementById('searchInput').focus()">
+      Zoek een recept →
+    </button>
+  </div>
+  <div class="hero-visual" onclick="triggerHeroUpload()" title="Klik om afbeelding te wijzigen">
+    <div class="hero-change-overlay">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Foto wijzigen
+    </div>
+    <span id="heroEmoji" style="position:relative;z-index:1">👩‍🍳</span>
+    <img id="heroImg" src="" alt="" style="display:none">
+  </div>
+</div>
+<input type="file" id="heroFileInput" accept="image/*" style="display:none" onchange="handleHeroUpload(event)">
+
+<div class="cats-bar" id="catsBar"></div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-title" id="sectionTitle">Alle recepten</div>
+    <div class="section-count" id="recipeCount">63 recepten</div>
+  </div>
+  <div class="grid" id="recipeGrid"></div>
+</div>
+
+<footer>Gemaakt met ❤️ &nbsp;·&nbsp; <span>Anouk's Recepten</span></footer>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailOverlay" onclick="closeDetailOutside(event)">
+  <div class="modal" id="detailModal">
+    <button class="modal-close" onclick="closeDetail()">✕</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="formOverlay" onclick="closeFormOutside(event)">
+  <div class="modal" id="formModal">
+    <button class="modal-close" onclick="closeForm()">✕</button>
+    <div class="form-title" id="formTitle">Nieuw recept toevoegen</div>
+
+    <div class="form-group">
+      <label class="form-label">Naam van het recept *</label>
+      <input type="text" class="form-input" id="fTitle" placeholder="bijv. Pasta carbonara">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Afbeelding</label>
+      <img id="fImgPreview" class="form-img-preview" src="" alt="">
+      <label class="form-img-btn" for="fImgInput">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Foto uploaden
+      </label>
+      <input type="file" id="fImgInput" accept="image/*" style="display:none" onchange="handleFormImgUpload(event)">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Categorie</label>
+      <div class="cat-checkboxes" id="fCatBoxes"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Recept (ingrediënten & bereiding)</label>
+      <textarea class="form-textarea" id="fText" placeholder="Schrijf hier de ingrediënten en bereidingswijze…"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button class="modal-btn" onclick="closeForm()">Annuleren</button>
+      <button class="modal-btn primary" onclick="saveRecipe()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+let RECIPES = [{"title":"Halloumi salade met Quinoa en granaatappel","text":"Halloumisalade met quinoa en granaatappel\n\n200 gram quinoa\n200 gram halloumi\n1 granaatappel\n100 gram rucola of spinazie\n1 komkommer\n50 gram walnoten\n1 citroen\n3 el olijfolie\n1 tl honing\nzout + peper\n\n1. Kook de quinoa volgens de aanwijzingen op de verpakking.\n2. Snij de halloumi in plakken en bak ze goudbruin in een koekenpan.\n3. Snij de komkommer in stukjes.\n4. Verwijder de pitjes van de granaatappel.\n5. Maak een dressing van citroensap, olijfolie, honing, zout en peper.\n6. Meng de quinoa met de rucola, komkommer, granaatappelpitjes en walnoten.\n7. Leg de gebakken halloumi erop en besprenkel met de dressing.","cats":["Salades","Vega"],"img":"","added":1},{"title":"Plaattaart met pompoen","text":"Plaattaart met pompoen en geitenkaas\n\n1 vel bladerdeeg\n400 gram pompoen\n150 gram zachte geitenkaas\n2 takjes rozemarijn\n2 el olijfolie\n1 el honing\nzout + peper\nhandvol rucola (optioneel)\n\n1. Verwarm de oven voor op 200°C.\n2. Snij de pompoen in dunne plakken en meng met olijfolie, zout en peper.\n3. Leg het bladerdeeg op een bakplaat bekleed met bakpapier.\n4. Verdeel de pompoen over het deeg en verkruimel de geitenkaas eroverheen.\n5. Bestrooi met rozemarijn en besprenkel met honing.\n6. Bak de plaattaart 25-30 minuten tot het deeg goudbruin en knapperig is.\n7. Voeg eventueel rucola toe voor het serveren.","cats":["Broodjes & Snacks","Vega"],"img":"","added":2},{"title":"Open lasagne met paddenstoelen en salieboter","text":"Open lasagne met paddenstoelen en salieboter\n\n8 lasagnevellen\n500 gram gemengde paddenstoelen\n100 gram boter\n10 salieblaadjes\n2 teentjes knoflook\n100 gram Parmezaanse kaas\n200 ml slagroom\nzout + peper\nolijfolie\n\n1. Kook de lasagnevellen al dente.\n2. Bak de paddenstoelen in olijfolie met knoflook, zout en peper.\n3. Voeg de slagroom toe en laat inkoken.\n4. Smelt de boter in een aparte pan en bak de salieblaadjes knapperig.\n5. Bouw de lasagne op: vel - paddenstoelenmix - vel - salieboter.\n6. Bestrooi met Parmezaanse kaas en serveer direct.","cats":["Pasta & Rijst","Vega"],"img":"","added":3},{"title":"Ceviche","text":"Ceviche\n\n500 gram verse zeebaars of dorade (in blokjes)\n3 limoenen (sap)\n1 rode ui\n1 rode peper\nkoriander\nzout\n\n1. Meng de vis met limoensap en een snuf zout.\n2. Laat 15-20 minuten marineren tot de vis 'gaart' in het zuur.\n3. Voeg fijngesneden rode ui, rode peper en koriander toe.\n4. Serveer direct met tortillachips of als voorgerecht.","cats":["Hoofdgerechten","Simpel"],"img":"","added":4},{"title":"Harissa-erwten spread","text":"Harissa-erwten spread\n\n400 gram diepvrieserwten\n2 el harissa\n1 citroen\n2 el olijfolie\n1 teentje knoflook\nzout + peper\nfeta (optioneel)\n\n1. Kook de erwten 3 minuten en laat uitlekken.\n2. Blend de erwten met harissa, citroensap, olijfolie, knoflook, zout en peper.\n3. Serveer op toast of als dip, eventueel met verkruimelde feta.","cats":["Broodjes & Snacks","Vega","Simpel"],"img":"","added":5},{"title":"Groene shakshuka","text":"Groene shakshuka\n\n200 gram spinazie\n200 gram diepvrieserwten\n4 eieren\n1 ui\n2 teentjes knoflook\n1 groene peper\n200 ml groentebouillon\n1 tl komijn\nfeta\nolijfolie\nzout + peper\n\n1. Fruit de ui en knoflook in olijfolie.\n2. Voeg komijn en groene peper toe.\n3. Voeg spinazie en erwten toe en laat slinken.\n4. Voeg de bouillon toe en laat kort pruttelen.\n5. Maak kuiltjes in de saus en breek de eieren erin.\n6. Dek af en laat de eieren garen op laag vuur.\n7. Serveer met feta en brood.","cats":["Hoofdgerechten","Vega"],"img":"","added":6},{"title":"Lasagna met aubergine","text":"Lasagna met aubergine\n\n2 aubergines\n500 gram tomatensaus\n250 gram ricotta\n150 gram mozzarella\n100 gram Parmezaanse kaas\nlasagnevellen\nolijfolie\nzout + peper\nverse basilicum\n\n1. Snij de aubergine in plakken, bestrooi met zout en laat 15 min uitlekken.\n2. Gril of bak de aubergineplakken in olijfolie.\n3. Maak een bechamelsaus of gebruik ricotta als laag.\n4. Bouw de lasagne op: saus - vellen - aubergine - ricotta - saus.\n5. Eindig met mozzarella en Parmezaan.\n6. Bak 35-40 min op 180°C.","cats":["Pasta & Rijst","Vega"],"img":"","added":7},{"title":"Noedelsoep met kip","text":"Noedelsoep met kip\n\n2 kipfilets\n200 gram rijstnoedels\n1,5 liter kippenbouillon\n2 teentjes knoflook\n1 stukje gember\n2 el sojasaus\n1 el vissaus\nlimoensap\nbosui\nkoriander\nbonenkiemen\n\n1. Pocheer de kip in de bouillon met knoflook en gember.\n2. Haal de kip eruit en trek het met twee vorken uit elkaar.\n3. Voeg sojasaus en vissaus toe aan de bouillon.\n4. Kook de noedels apart en verdeel over kommen.\n5. Schep de bouillon erover en leg de kip erop.\n6. Garneer met bosui, koriander, bonenkiemen en limoensap.","cats":["Soepen & Stoofpotten"],"img":"","added":8},{"title":"Pittige spagetti met knoflook-garnalen en bosui pesto","text":"Pittige spagetti met knoflook-garnalen en bosui pesto\n\n400 gram spaghetti\n300 gram garnalen\n1 bosje bosui\n2 teentjes knoflook\n1 rode peper\n50 gram pijnboompitten\n50 gram Parmezaanse kaas\nhandvol basilicum\nolijfolie\nzout + peper\n\n1. Blend bosui, basilicum, pijnboompitten, Parmezaan en olijfolie tot een pesto.\n2. Kook de spaghetti al dente.\n3. Bak de garnalen met knoflook en rode peper in olijfolie.\n4. Meng de pasta met de pesto en garnalen.\n5. Serveer met extra Parmezaan.","cats":["Pasta & Rijst"],"img":"","added":9},{"title":"Truffelrisotto met paddenstoelen","text":"Truffelrisotto met paddenstoelen\n\n300 gram risottorijst\n400 gram gemengde paddenstoelen\n1 liter paddenstoelenbouillon\n1 ui\n2 teentjes knoflook\n150 ml witte wijn\n50 gram boter\n80 gram Parmezaanse kaas\n2 el truffelolie\nzout + peper\n\n1. Fruit de ui en knoflook in boter.\n2. Voeg de rijst toe en roerbak 2 min.\n3. Blus af met witte wijn.\n4. Voeg lepel voor lepel de warme bouillon toe, steeds roeren.\n5. Bak de paddenstoelen apart.\n6. Roer na 18 min de boter, Parmezaan en truffelolie door de risotto.\n7. Serveer met de paddenstoelen erop.","cats":["Pasta & Rijst","Vega"],"img":"","added":10},{"title":"Citroenpasta met gegrilde groenten","text":"Citroenpasta met gegrilde groenten\n\n400 gram pasta\n1 courgette\n1 paprika\n1 aubergine\n2 citroenen (rasp + sap)\n3 teentjes knoflook\n100 gram Parmezaanse kaas\nolijfolie\nverse basilicum\nzout + peper\n\n1. Snij de groenten en gril ze op een grillpan of in de oven.\n2. Kook de pasta al dente, bewaar een kopje kookwater.\n3. Fruit knoflook in olijfolie, voeg citroensap en rasp toe.\n4. Meng pasta met citroensaus, gegrilde groenten en Parmezaan.\n5. Voeg kookwater toe voor de gewenste consistentie.\n6. Garneer met basilicum.","cats":["Pasta & Rijst","Vega"],"img":"","added":11},{"title":"Spicy miso katsu ramen","text":"Spicy miso katsu ramen\n\n2 kipfilets\n200 gram ramen noedels\n1 liter kippenbouillon\n3 el witte miso\n2 el gochujang\n1 el sesamolie\n2 teentjes knoflook\n1 stukje gember\nbreadcrumbs\nei (voor paneren)\nbosui, sesamzaadjes, nori\n\n1. Paneer de kip (kipkatsu): haal door bloem, ei en panko. Frituur of bak knapperig.\n2. Maak de miso-bouillon: fruit knoflook en gember, voeg bouillon, miso en gochujang toe.\n3. Kook de noedels apart.\n4. Verdeel noedels in kommen, schep de bouillon erover.\n5. Leg de gesneden kipkatsu erop.\n6. Garneer met bosui, sesamzaadjes en nori.","cats":["Soepen & Stoofpotten"],"img":"","added":12},{"title":"Noedelsoep met garnalen","text":"Noedelsoep met garnalen\n\n300 gram garnalen\n200 gram rijstnoedels\n1,2 liter garnalenbouillon of kippenbouillon\n2 el sojasaus\n1 el vissaus\n1 stukje gember\n2 teentjes knoflook\nlimoensap\nbosui\nkoriander\n\n1. Breng de bouillon aan de kook met gember, knoflook, soja- en vissaus.\n2. Kook de noedels apart.\n3. Voeg de garnalen toe aan de bouillon en gaar 2-3 min.\n4. Verdeel noedels over kommen en schep de soep erop.\n5. Garneer met bosui, koriander en limoensap.","cats":["Soepen & Stoofpotten"],"img":"","added":13},{"title":"Knapperige salade met rostí en crispy chilli komkommer","text":"Knapperige salade met rostí en crispy chilli komkommer\n\n2 grote aardappelen\n1 komkommer\n2 el sojasaus\n1 el rijstazijn\n1 el chili-olie\n1 tl sesamolie\n100 gram gemengde sla\nsesamzaadjes\nzout + peper\n\n1. Rasp de aardappelen, knijp droog en bak als kleine rostí's in olie tot knapperig.\n2. Snij de komkommer in plakjes en meng met sojasaus, rijstazijn, chili-olie en sesamolie.\n3. Laat de komkommer 10 min marineren.\n4. Verdeel de sla over borden, leg de rostí's erop en schep de komkommer erover.\n5. Bestrooi met sesamzaadjes.","cats":["Salades","Vega"],"img":"","added":14},{"title":"Portobello gevuld met truffelrisotto","text":"Portobello gevuld met truffelrisotto\n\n4 grote portobello's\n250 gram risottorijst\n600 ml paddenstoelenbouillon\n1 ui\n2 teentjes knoflook\n100 ml witte wijn\n40 gram boter\n60 gram Parmezaanse kaas\n2 el truffelolie\nzout + peper\n\n1. Maak de risotto.\n2. Verwarm de oven voor op 200°C.\n3. Verwijder de steel van de portobello's en leg ze op een bakplaat.\n4. Vul de portobello's met de risotto.\n5. Bestrooi met Parmezaan en bak 15-20 min tot goudbruin.","cats":["Hoofdgerechten","Vega"],"img":"","added":15},{"title":"Pinda-curry met halloumi","text":"Pinda-curry met halloumi\n\n200 gram halloumi\n400 ml kokosmelk\n3 el pindakaas\n2 el rode currypasta\n1 ui\n2 teentjes knoflook\n1 blik kikkererwten\n1 limoen\nbosui\nrijst\n\n1. Fruit de ui en knoflook.\n2. Voeg currypasta toe en bak 1 min mee.\n3. Voeg kokosmelk en pindakaas toe, roer glad.\n4. Voeg de kikkererwten toe en laat 10 min sudderen.\n5. Bak de halloumi apart goudbruin.\n6. Serveer met rijst, halloumi en bosui.","cats":["Soepen & Stoofpotten","Vega"],"img":"","added":16},{"title":"Romige pasta met cajunkruiden","text":"Romige pasta met cajunkruiden\n\n400 gram pasta\n300 gram kipfilet\n200 ml slagroom\n1 ui\n2 teentjes knoflook\n1 paprika\n2 el cajunkruiden\n50 gram Parmezaanse kaas\nolijfolie\nzout + peper\n\n1. Snij de kip in stukjes en bestrooi met cajunkruiden.\n2. Bak de kip goudbruin, haal uit de pan.\n3. Fruit de ui, knoflook en paprika.\n4. Voeg slagroom toe en laat inkoken.\n5. Voeg de kip en pasta toe.\n6. Serveer met Parmezaan.","cats":["Pasta & Rijst"],"img":"","added":17},{"title":"Gnocchi met geroosterde paprikasaus","text":"Gnocchi met geroosterde paprikasaus\n\n500 gram gnocchi\n3 rode paprika's\n2 teentjes knoflook\n200 ml slagroom\n50 gram Parmezaanse kaas\nolijfolie\nzout + peper\nverse basilicum\n\n1. Rooster de paprika's in de oven op 220°C tot ze zwart blakeren.\n2. Laat afkoelen, verwijder de schil en zaadjes.\n3. Blend de paprika's met knoflook, slagroom, zout en peper.\n4. Verwarm de saus in een pan.\n5. Kook de gnocchi tot ze boven komen drijven.\n6. Meng met de saus en serveer met Parmezaan en basilicum.","cats":["Pasta & Rijst","Vega"],"img":"","added":18},{"title":"Gebakken knoflook-gnocchi met pan grattato","text":"Gebakken knoflook-gnocchi met pan grattato\n\n500 gram gnocchi\n4 teentjes knoflook\n50 gram broodkruimels\n2 el olijfolie\nhandvol peterselie\nParmezaanse kaas\nzout + peper\n\n1. Bak de gnocchi in olijfolie tot knapperig en goudbruin.\n2. Voeg de knoflook toe en bak 1 min mee.\n3. Bak in een aparte pan de broodkruimels goudbruin met peterselie.\n4. Serveer de gnocchi bestrooid met pan grattato en Parmezaan.","cats":["Pasta & Rijst","Vega","Simpel"],"img":"","added":19},{"title":"Pasta chiapella met tomaat","text":"Pasta chiapella met tomaat\n\n400 gram pasta\n400 gram kerstomaatjes\n3 teentjes knoflook\nhandvol basilicum\n50 gram Parmezaanse kaas\nolijfolie\nzout + peper\n\n1. Verwarm de oven voor op 200°C.\n2. Rooster de kerstomaatjes met knoflook en olijfolie 20-25 min.\n3. Kook de pasta al dente.\n4. Meng de pasta met de geroosterde tomatensaus.\n5. Serveer met basilicum en Parmezaan.","cats":["Pasta & Rijst","Vega","Simpel"],"img":"","added":20},{"title":"Curry met zoete aardappel en garnalen","text":"Curry met zoete aardappel en garnalen\n\n2 zoete aardappelen\n300 gram garnalen\n400 ml kokosmelk\n2 el rode currypasta\n1 ui\n2 teentjes knoflook\n1 limoen\nkoriander\nrijst\n\n1. Snij de zoete aardappel in blokjes.\n2. Fruit de ui en knoflook, voeg currypasta toe.\n3. Voeg zoete aardappel en kokosmelk toe.\n4. Laat 15 min sudderen tot de aardappel gaar is.\n5. Voeg de garnalen toe en gaar 3 min.\n6. Serveer met rijst, koriander en limoensap.","cats":["Soepen & Stoofpotten"],"img":"","added":21},{"title":"Broodje gegrilde groenten en hummus","text":"Broodje gegrilde groenten en hummus\n\nciabatta of turks brood\nhummus\n1 courgette\n1 paprika\n1 aubergine\nrucola\ncitroen\nolijfolie\nzout + peper\n\n1. Snij de groenten in lange plakken.\n2. Gril de groenten op een grillpan met olijfolie, zout en peper.\n3. Smeer het brood in met hummus.\n4. Beleg met de gegrilde groenten en rucola.\n5. Besprenkel met citroen en olijfolie.","cats":["Broodjes & Snacks","Vega","Simpel"],"img":"","added":22},{"title":"Gezonde couscoussalade met geroosterde bloemkool en dadels","text":"Gezonde couscoussalade met geroosterde bloemkool en dadels\n\n200 gram couscous\n1/2 bloemkool\n100 gram dadels\n50 gram amandelen\n100 gram kikkererwten\nhandvol peterselie\n2 el olijfolie\n1 citroen\n1 tl komijn\n1 tl kurkuma\nzout + peper\n\n1. Verwarm de oven voor op 200°C.\n2. Rooster de bloemkool met kurkuma, komijn, olijfolie, zout en peper 25 min.\n3. Bereid de couscous met kokend water.\n4. Snij de dadels fijn.\n5. Meng alles en maak op smaak met citroensap en olijfolie.","cats":["Salades","Vega"],"img":"","added":23},{"title":"Libanese wraps met gehakt","text":"Libanese wraps met gehakt\n\n400 gram rundergehakt\n4 wraps\n1 ui\n2 teentjes knoflook\n1 tl komijn\n1 tl koriander\n1 tl kaneel\nhummus\ntomaatjes\nkomkommer\nyoghurt\nverse munt\n\n1. Fruit de ui en knoflook.\n2. Voeg het gehakt toe en bak rul.\n3. Breng op smaak met komijn, koriander en kaneel.\n4. Smeer de wrap in met hummus.\n5. Vul met het gehaktmengsel, tomaatjes, komkommer, yoghurt en munt.","cats":["Broodjes & Snacks"],"img":"","added":24},{"title":"Marokkaanse stoof met pompoen","text":"Marokkaanse stoof met pompoen\n\n600 gram pompoen\n400 gram kikkererwten\n400 gram gepelde tomaten\n1 ui\n3 teentjes knoflook\n1 tl komijn\n1 tl koriander\n1 tl kaneel\n1 tl harissa\n200 ml groentebouillon\ncouscous of rijst\nverse koriander\n\n1. Fruit de ui en knoflook.\n2. Voeg de specerijen en harissa toe.\n3. Voeg pompoen, kikkererwten, tomaten en bouillon toe.\n4. Laat 25-30 min sudderen.\n5. Serveer met couscous en verse koriander.","cats":["Soepen & Stoofpotten","Vega"],"img":"","added":25},{"title":"Flatbread met Halloumi","text":"Flatbread met halloumi\n\n2 flatbreads of pitabroodjes\n200 gram halloumi\nhummus\nrucola\nkerstomaatjes\nkomkommer\ncitroen\nolijfolie\nzout + peper\nverse munt\n\n1. Bak de halloumi in een droge pan goudbruin.\n2. Warm de flatbreads op.\n3. Smeer in met hummus.\n4. Beleg met halloumi, rucola, tomaatjes en komkommer.\n5. Besprenkel met citroensap en olijfolie.","cats":["Broodjes & Snacks","Vega","Simpel"],"img":"","added":26},{"title":"Gekarameliseerde courgette pasta","text":"Gekarameliseerde courgette pasta\n\n400 gram pasta\n3 courgettes\n4 teentjes knoflook\n100 gram Parmezaanse kaas\nolijfolie\nzout + peper\nverse basilicum\ncitroen\n\n1. Snij de courgette in dunne plakjes.\n2. Bak op laag vuur in ruim olijfolie tot de courgette volledig zacht en gekarameliseerd is (30-40 min).\n3. Voeg knoflook toe de laatste 5 min.\n4. Kook de pasta al dente, bewaar kookwater.\n5. Meng de pasta met de courgette, Parmezaan en wat kookwater.\n6. Garneer met basilicum en citroensap.","cats":["Pasta & Rijst","Vega"],"img":"","added":27},{"title":"Tomatenrisotto met chorizo en buratta","text":"Tomatenrisotto met chorizo en buratta\n\n300 gram risottorijst\n150 gram chorizo\n400 gram kerstomaatjes\n1 liter kippenbouillon\n1 ui\n2 teentjes knoflook\n150 ml witte wijn\n40 gram boter\n80 gram Parmezaanse kaas\n1 bol burrata\nverse basilicum\n\n1. Bak de chorizo knapperig, haal uit de pan.\n2. Fruit de ui en knoflook in het chorizevet.\n3. Voeg rijst toe en bak 2 min.\n4. Blus af met wijn.\n5. Voeg lepel voor lepel de bouillon toe.\n6. Rooster de tomaatjes apart in de oven.\n7. Roer de boter en Parmezaan door de risotto.\n8. Serveer met chorizo, geroosterde tomaten en burrata.","cats":["Pasta & Rijst"],"img":"","added":28},{"title":"Honing-soja spruitjes","text":"Honing-soja spruitjes\n\n500 gram spruitjes\n3 el sojasaus\n2 el honing\n2 teentjes knoflook\n1 el sesamolie\nsesamzaadjes\n\n1. Halveer de spruitjes.\n2. Meng sojasaus, honing, knoflook en sesamolie.\n3. Meng de spruitjes door de marinade.\n4. Rooster op 200°C gedurende 20-25 min tot knapperig.\n5. Bestrooi met sesamzaadjes voor het serveren.","cats":["Hoofdgerechten","Vega","Simpel"],"img":"","added":29},{"title":"Broodje sticky chicken met honingmosterdsaus","text":"Broodje sticky chicken met honingmosterdsaus\n\n2 kipfilets\n2 el honing\n2 el sojasaus\n1 el mosterd\nknoflookpoeder\nbrood of briochebolletje\nsla, tomaatjes\nmayonaise\n\n1. Marineer de kip in honing, soja en knoflookpoeder.\n2. Bak de kip goudbruin en glazig.\n3. Maak een honingmosterdsaus van honing en mosterd.\n4. Beleg het broodje met sla, tomaatjes, de kip en de saus.","cats":["Broodjes & Snacks","Simpel"],"img":"","added":30},{"title":"Louies taart (tante margreet)","text":"Louies taart (tante margreet)\n\n4 eieren\n200 gram suiker\n200 gram boter\n200 gram bloem\n1 tl bakpoeder\nvanille\n\nVulling:\n200 ml slagroom\nfruit naar keuze\n\n1. Klop de eieren met de suiker luchtig.\n2. Smelt de boter en laat iets afkoelen.\n3. Meng bloem en bakpoeder.\n4. Voeg alles samen en meng tot een glad beslag.\n5. Bak op 180°C gedurende 30-35 min.\n6. Laat afkoelen en vul met slagroom en fruit.","cats":["Bakken & Desserts","Vega"],"img":"","added":31},{"title":"Butter chicken","text":"Butter chicken\n\n600 gram kipfilet\n400 gram gepelde tomaten\n200 ml slagroom\n2 uien\n3 teentjes knoflook\n1 stukje gember\n2 el ghee of boter\n2 tl garam masala\n1 tl komijn\n1 tl kurkuma\n1 tl paprikapoeder\nzout\nrijst en naanbrood\n\n1. Marineer de kip in yoghurt en kruiden, bak goudbruin.\n2. Fruit de ui, knoflook en gember in ghee.\n3. Voeg de kruiden toe en bak 1 min.\n4. Voeg tomaten toe en laat 15 min sudderen.\n5. Blend de saus glad.\n6. Voeg slagroom en kip toe, laat nog 10 min sudderen.\n7. Serveer met rijst en naan.","cats":["Soepen & Stoofpotten"],"img":"","added":32},{"title":"Vegan rendang met sajoer boontjes","text":"Vegan rendang met sajoer boontjes\n\n400 gram jackfruit of tempeh\n400 ml kokosmelk\n2 el rendangpasta\n1 ui\n3 teentjes knoflook\n1 stukje gember\n2 citroengrassteeltjes\n300 gram sperziebonen\n2 el sojasaus\nrijst\n\n1. Fruit de ui, knoflook en gember.\n2. Voeg rendangpasta toe en bak 2 min.\n3. Voeg jackfruit of tempeh toe.\n4. Voeg kokosmelk en citroengras toe.\n5. Laat 30-40 min sudderen tot de saus dik is.\n6. Kook de sperziebonen apart en maak op smaak met sojasaus.\n7. Serveer met rijst.","cats":["Soepen & Stoofpotten","Vega"],"img":"","added":33},{"title":"Worteltaart","text":"Worteltaart\n\n250 gram geraspte wortel\n200 gram bloem\n200 gram suiker\n150 ml zonnebloemolie\n3 eieren\n1 tl bakpoeder\n1 tl kaneel\n1/2 tl nootmuskaat\n\nCream cheese frosting:\n200 gram roomkaas\n80 gram poedersuiker\n1 tl vanille\n\n1. Mix de eieren met suiker en olie.\n2. Voeg bloem, bakpoeder, kaneel en nootmuskaat toe.\n3. Meng de geraspte wortel erdoor.\n4. Bak op 175°C gedurende 35-40 min.\n5. Maak de frosting en smeer op de afgekoelde taart.","cats":["Bakken & Desserts","Vega"],"img":"","added":34},{"title":"Pasta met geroosterde paprika-tomaat saus","text":"Pasta met geroosterde paprika-tomaat saus\n\n400 gram pasta\n3 rode paprika's\n400 gram kerstomaatjes\n3 teentjes knoflook\n200 ml slagroom\n50 gram Parmezaanse kaas\nolijfolie\nzout + peper\nverse basilicum\n\n1. Rooster de paprika's en tomaatjes in de oven op 200°C gedurende 25 min.\n2. Blend met knoflook tot een saus.\n3. Verwarm de saus, voeg slagroom toe.\n4. Kook de pasta al dente.\n5. Meng pasta met saus, serveer met Parmezaan en basilicum.","cats":["Pasta & Rijst","Vega"],"img":"","added":35},{"title":"Tosti gruyere en gekaramelliseerde ui","text":"Tosti gruyere en gekaramelliseerde ui\n\n4 sneetjes brood\n150 gram gruyere\n2 uien\n1 el boter\n1 el olijfolie\n1 el balsamicoazijn\n1 tl suiker\nzout + peper\n\n1. Snij de uien fijn en bak op laag vuur in boter + olijfolie 20-25 min tot gekarameliseerd.\n2. Voeg balsamico en suiker toe de laatste 5 min.\n3. Beleg het brood met gruyere en de uien.\n4. Bak de tosti tot goudbruin en de kaas gesmolten is.","cats":["Broodjes & Snacks","Vega","Simpel"],"img":"","added":36},{"title":"Pasta pesto met gegrilde aubergines","text":"Pasta pesto met gegrilde aubergines\n\n400 gram pasta\n2 aubergines\n150 gram groene pesto\n50 gram Parmezaanse kaas\nkerstomaatjes\nolijfolie\nzout + peper\nverse basilicum\n\n1. Snij de aubergine in plakken en gril met olijfolie, zout en peper.\n2. Kook de pasta al dente.\n3. Meng de pasta met pesto.\n4. Voeg de gegrilde aubergine toe.\n5. Serveer met Parmezaan, tomaatjes en basilicum.","cats":["Pasta & Rijst","Vega","Simpel"],"img":"","added":37},{"title":"Speculaascake","text":"Speculaascake\n\n200 gram bloem\n150 gram suiker\n150 gram boter\n2 eieren\n2 tl speculaaskruiden\n1 tl bakpoeder\n100 gram amandelschaafsel\nmelk\n\n1. Klop de boter met de suiker luchtig.\n2. Voeg de eieren toe.\n3. Meng bloem, bakpoeder en speculaaskruiden.\n4. Voeg de droge ingrediënten toe en meng met wat melk.\n5. Schep in een cakevorm en bestrooi met amandelschaafsel.\n6. Bak op 175°C gedurende 40-45 min.","cats":["Bakken & Desserts","Vega"],"img":"","added":38},{"title":"Sticky tofu met komkommer en rijst","text":"Sticky tofu met komkommer en rijst\n\n400 gram stevige tofu\n3 el sojasaus\n2 el honing of ahornsiroop\n1 el rijstazijn\n1 el sesamolie\n2 teentjes knoflook\n1 komkommer\nrijst\nsesamzaadjes\nbosui\n\n1. Snij de tofu in blokjes en dep droog.\n2. Bak de tofu knapperig in olie.\n3. Meng soja, honing, rijstazijn en knoflook tot een saus.\n4. Voeg de saus toe aan de tofu en laat karameliseren.\n5. Serveer met rijst, komkommer, sesamzaadjes en bosui.","cats":["Hoofdgerechten","Vega","Simpel"],"img":"","added":39},{"title":"Flammkuchen met geitenkaas","text":"Flammkuchen met geitenkaas\n\n1 vel bladerdeeg of pizzadeeg\n200 ml crème fraîche\n2 uien\n150 gram zachte geitenkaas\n100 gram spekblokjes (optioneel)\nverse tijm\nolijfolie\nzout + peper\n\n1. Verwarm de oven voor op 220°C.\n2. Snij de uien in ringen.\n3. Smeer het deeg in met crème fraîche.\n4. Beleg met uienringen en geitenkaas.\n5. Voeg eventueel spekblokjes en tijm toe.\n6. Bak 15-20 min tot goudbruin en knapperig.","cats":["Hoofdgerechten","Vega"],"img":"","added":40},{"title":"Bananenbrood","text":"80 gram boter\n160 gram suiker\n2 eieren\n250 gram meel\n1/2 eetl bakpoeder\n1/4 eetl bakingsoda\n1-2 rijpe bananen\n1 theelepel kaneel\n\nMix de boter met de suiker.\nMix vervolgens de eieren door het deeg.\nMix de droge ingrediënten erdoorheen.\nPlet de bananen en mix door het deeg.\nBak af in een verwarmde oven op 190 graden voor 40-50 min.","cats":["Bakken & Desserts","Vega","Simpel"],"img":"","added":41},{"title":"Frittata met spinazie en kastanjechampignons","text":"Frittata met spinazie en kastanjechampignons\n\n6 eieren\n200 gram kastanjechampignons\n150 gram spinazie\n1 ui\n2 teentjes knoflook\n50 gram Parmezaanse kaas\nolijfolie\nzout + peper\n\n1. Verwarm de oven voor op 180°C.\n2. Fruit de ui en knoflook in een ovenbestendige koekenpan.\n3. Voeg de champignons toe en bak goudbruin.\n4. Voeg de spinazie toe en laat slinken.\n5. Klop de eieren met Parmezaan, zout en peper.\n6. Giet het eimengsel over de groenten.\n7. Bak 3 min op het vuur en zet dan 10-12 min in de oven.","cats":["Hoofdgerechten","Vega"],"img":"","added":42},{"title":"Salade met krieltjes, aubergine en halloumi","text":"Salade met krieltjes, aubergine en halloumi\n\n400 gram krieltjes\n1 aubergine\n200 gram halloumi\nhandvol rucola\n50 gram zongedroogde tomaten\n2 el olijfolie\n1 citroen\nzout + peper\nverse basilicum\n\n1. Kook de krieltjes gaar en laat afkoelen.\n2. Snij de aubergine in blokjes en bak in olijfolie.\n3. Bak de halloumi goudbruin.\n4. Meng de krieltjes met aubergine, rucola en tomaten.\n5. Maak een dressing van citroensap en olijfolie.\n6. Leg de halloumi erop en besprenkel met dressing.","cats":["Salades","Vega"],"img":"","added":43},{"title":"Zomerse worteltaart","text":"Zomerse worteltaart\n\n250 gram geraspte wortel\n200 gram bloem\n175 gram suiker\n150 ml zonnebloemolie\n3 eieren\n1 tl bakpoeder\n1 tl kaneel\nsnufje nootmuskaat\n\nCitroenfrosting:\n200 gram roomkaas\n80 gram poedersuiker\n1 citroen (rasp + sap)\n\n1. Mix eieren, suiker en olie.\n2. Voeg bloem, bakpoeder en kruiden toe.\n3. Meng de geraspte wortel erdoor.\n4. Bak op 175°C voor 35-40 min.\n5. Maak de citroenfrosting en smeer op de afgekoelde taart.","cats":["Bakken & Desserts","Vega"],"img":"","added":44},{"title":"Massaman curry","text":"Massaman curry\n\n600 gram kipfilet of runderblokjes\n400 ml kokosmelk\n3 el massaman currypasta\n2 aardappelen\n1 ui\n50 gram pinda's\n1 kaneelstokje\n3 kardemompeulen\n2 el vissaus\n1 el palmsuiker\ntamarindepasta\nrijst\n\n1. Bak de currypasta met het kaneelstokje en kardemom in een pan.\n2. Voeg de kokosmelk toe.\n3. Voeg de kip, aardappelen en ui toe.\n4. Laat 25-30 min sudderen.\n5. Breng op smaak met vissaus, palmsuiker en tamarinde.\n6. Serveer met rijst en pinda's.","cats":["Soepen & Stoofpotten"],"img":"","added":45},{"title":"Citroenpasta met bimi en burrata","text":"Citroenpasta met bimi en burrata\n\n400 gram pasta\n300 gram bimi\n1 bol burrata\n2 citroenen (rasp + sap)\n3 teentjes knoflook\n100 gram Parmezaanse kaas\nolijfolie\nzout + peper\n\n1. Kook de bimi beetgaar.\n2. Kook de pasta al dente.\n3. Fruit knoflook in olijfolie, voeg citroenrasp en -sap toe.\n4. Meng pasta en bimi met de citroensaus.\n5. Serveer met burrata erop en Parmezaan.","cats":["Pasta & Rijst","Vega"],"img":"","added":46},{"title":"Pompoenrisotto met rozemarijn","text":"Pompoenrisotto met rozemarijn\n\n300 gram risottorijst\n500 gram pompoen\n1 liter groentebouillon\n1 ui\n2 teentjes knoflook\n150 ml witte wijn\n2 takjes rozemarijn\n40 gram boter\n80 gram Parmezaanse kaas\nzout + peper\n\n1. Rooster de pompoen in de oven op 200°C met rozemarijn.\n2. Pureer de helft, laat de rest heel.\n3. Fruit de ui en knoflook.\n4. Voeg de rijst toe en bak 2 min.\n5. Blus af met wijn.\n6. Voeg lepel voor lepel de bouillon toe.\n7. Roer de pompoenpuree door de risotto.\n8. Voeg boter en Parmezaan toe.","cats":["Pasta & Rijst","Vega"],"img":"","added":47},{"title":"Pompoenrisotto met brownbutter en geitenkaas","text":"Pompoenrisotto met brownbutter en geitenkaas\n\n300 gram risottorijst\n500 gram pompoen\n1 liter groentebouillon\n1 ui\n150 ml witte wijn\n80 gram boter\n100 gram zachte geitenkaas\nhandvol salie\nzout + peper\n\n1. Rooster de pompoen op 200°C.\n2. Maak de risotto op de klassieke manier.\n3. Smelt de boter in een aparte pan tot goudbruin met salieblaadjes.\n4. Roer de pompoenpuree door de risotto.\n5. Serveer met geitenkaas, brownbutter en salie erop.","cats":["Pasta & Rijst","Vega"],"img":"","added":48},{"title":"Zomerse salade (max's mum)","text":"Zomerse salade (max's mum)\n\nSla, Avocado, Mango, Feta, Pijnboompitten, Kerstomaatjes\n\nDressing:\n3 el olijfolie\n1 el honing\n1 el citroensap\nzout + peper\n\n1. Meng alle salade-ingrediënten.\n2. Maak de dressing en meng erdoor.\n3. Bestrooi met pijnboompitten.","cats":["Salades","Vega","Simpel"],"img":"","added":49},{"title":"Gevulde aubergine met gehakt","text":"Gevulde aubergine met gehakt\n\n2 aubergines\n300 gram rundergehakt\n1 ui\n2 teentjes knoflook\n200 gram gepelde tomaten\n1 tl komijn\n1 tl paprikapoeder\n50 gram feta\nverse munt\nolijfolie\nzout + peper\n\n1. Halveer de aubergines en hol iets uit.\n2. Bak de ui, knoflook en het gehakt.\n3. Voeg tomaten en kruiden toe.\n4. Vul de aubergines met het gehaktmengsel.\n5. Bak op 180°C gedurende 25-30 min.\n6. Serveer met feta en verse munt.","cats":["Hoofdgerechten"],"img":"","added":50},{"title":"Toast with Avocado Mash and teriyaki shiitake","text":"Toast with avocado mash and teriyaki shiitake\n\n2 sneetjes zuurdesem\n2 avocado's\n200 gram shiitake paddenstoelen\n3 el sojasaus\n1 el honing\n1 el rijstazijn\n1 tl sesamolie\nlimoensap\nchiliflakes\nsesamzaadjes\n\n1. Maak de teriyakisaus van soja, honing, rijstazijn en sesamolie.\n2. Bak de shiitake's en blus met de teriyakisaus.\n3. Prak de avocado's met limoensap en zout.\n4. Rooster het brood.\n5. Smeer in met avocadomash en top met de teriyaki shiitake.\n6. Bestrooi met chiliflakes en sesamzaadjes.","cats":["Broodjes & Snacks","Vega","Simpel"],"img":"","added":51},{"title":"Pinda noedels met chili knoflook olie","text":"Pinda noedels met chili knoflook olie\n\n300 gram noedels\n3 el pindakaas\n2 el sojasaus\n1 el rijstazijn\n1 el sesamolie\n2 teentjes knoflook\n1-2 el chili olie\nbosui\nsesamzaadjes\nkomkommer\n\n1. Maak de saus: meng pindakaas, soja, azijn, sesamolie en warm water.\n2. Verhit de chili olie met knoflook.\n3. Kook de noedels en giet af.\n4. Meng noedels met de pindakaaasaus en chili-knoflookolie.\n5. Serveer met bosui, sesamzaadjes en komkommer.","cats":["Pasta & Rijst","Vega","Simpel"],"img":"","added":52},{"title":"Citroenrisotto met garnalen en zeekraal","text":"Citroenrisotto met garnalen en zeekraal\n\n300 gram risottorijst\n300 gram garnalen\n100 gram zeekraal\n1 liter visbouillon\n1 ui\n2 teentjes knoflook\n150 ml witte wijn\n2 citroenen\n40 gram boter\n80 gram Parmezaanse kaas\n\n1. Maak de risotto op de klassieke manier met visbouillon.\n2. Roer citroenrasp en -sap door de risotto.\n3. Bak de garnalen apart met knoflook.\n4. Blancheer de zeekraal kort.\n5. Serveer de risotto met garnalen en zeekraal.","cats":["Pasta & Rijst"],"img":"","added":53},{"title":"Ei met champignon en kool","text":"Ei met champignon en kool\n\n4 eieren\n200 gram gemengde paddenstoelen\n200 gram spitskool of witte kool\n1 ui\n2 teentjes knoflook\n2 el sojasaus\n1 el sesamolie\nolijfolie\nzout + peper\n\n1. Snij de kool fijn.\n2. Fruit de ui en knoflook, voeg de paddenstoelen toe.\n3. Voeg de kool toe en roerbak 5 min.\n4. Breng op smaak met soja en sesamolie.\n5. Maak kuiltjes en breek de eieren erin.\n6. Dek af en laat de eieren garen.","cats":["Hoofdgerechten","Vega","Simpel"],"img":"","added":54},{"title":"Boerenkool salade","text":"Boerenkoolsalade met pompoen en geitenkaas\n\n500 gr pompoen, 150 gr boerenkool, 100 gr zachte geitenkaas, 1/2 granaatappel, 50 gr amandelen, 2 el olijfolie, 1 el honing, 1 el balsamicoazijn, zout + peper\n\n1. Verwarm de oven voor op 200 graden.\n2. Snij de pompoen in blokjes en rooster 25-30 min.\n3. Rooster de amandelen kort.\n4. Meng boerenkool met olijfolie, balsamico en honing. Masseer.\n5. Voeg pompoen, amandelen en granaatappelpitjes toe.\n6. Verkruimel de geitenkaas erover.","cats":["Salades","Vega"],"img":"","added":55},{"title":"Sinaasappel-kardemom cake","text":"Sinaasappel-kardemom cake\n\n200 gram bloem\n150 gram suiker\n150 gram boter\n3 eieren\n2 sinaasappels (rasp + sap)\n1 tl kardemom\n1 tl bakpoeder\npoedersuiker\n\n1. Klop de boter met de suiker luchtig.\n2. Voeg de eieren een voor een toe.\n3. Meng bloem, bakpoeder en kardemom.\n4. Voeg de droge ingrediënten toe met sinaasappelsap en -rasp.\n5. Bak op 175°C gedurende 35-40 min.\n6. Bestrooi met poedersuiker.","cats":["Bakken & Desserts","Vega"],"img":"","added":56},{"title":"Franse visstoof","text":"Franse visstoof\n\n600 gram gemengde vis (zalm, kabeljauw, garnalen)\n400 gram gepelde tomaten\n200 ml visbouillon\n200 ml witte wijn\n1 venkel, 1 ui, 3 teentjes knoflook\n1 tl saffraan, verse tijm\nbrood voor erbij\n\n1. Fruit de ui, venkel en knoflook.\n2. Voeg de tomaten, bouillon, wijn en saffraan toe.\n3. Laat 15 min pruttelen.\n4. Voeg de vis toe en gaar 5-8 min.\n5. Serveer met knapperig brood.","cats":["Soepen & Stoofpotten"],"img":"","added":57},{"title":"Shakshuka","text":"Shakshuka\n\n4 eieren\n400 gram gepelde tomaten\n1 rode paprika, 1 ui, 3 teentjes knoflook\n1 tl komijn, 1 tl paprikapoeder, 1/2 tl harissa\nfeta, verse koriander, olijfolie, brood\n\n1. Fruit de ui, knoflook en paprika in olijfolie.\n2. Voeg de kruiden en harissa toe.\n3. Voeg de tomaten toe en laat 10 min inkoken.\n4. Maak kuiltjes en breek de eieren erin.\n5. Dek af en laat de eieren garen.\n6. Serveer met feta, koriander en brood.","cats":["Hoofdgerechten","Vega","Simpel"],"img":"","added":58},{"title":"Couscous met gegrilde groenten","text":"Couscous met gegrilde groenten\n\n200 gram couscous\n1 courgette, 1 aubergine, 1 paprika\n100 gram feta\nhandvol munt en peterselie\n3 el olijfolie, 1 citroen, 1 tl komijn\nzout + peper\n\n1. Bereid de couscous met kokend water en olijfolie.\n2. Gril de groenten op een grillpan.\n3. Meng de couscous met gegrilde groenten, feta en verse kruiden.\n4. Maak op smaak met citroensap, komijn en olijfolie.","cats":["Salades","Vega","Simpel"],"img":"","added":59},{"title":"Butter bloemkool","text":"Butter bloemkool\n\n1 hele bloemkool\n400 gram gepelde tomaten, 200 ml slagroom\n2 uien, 3 teentjes knoflook, 1 stukje gember\n2 el ghee of boter\n2 tl garam masala, 1 tl komijn, 1 tl kurkuma\nzout, rijst en naanbrood\n\n1. Rooster de bloemkool heel in de oven op 200°C voor 20 min.\n2. Fruit de ui, knoflook en gember in ghee.\n3. Voeg de kruiden toe, dan tomaten, laat 15 min sudderen.\n4. Blend de saus en voeg slagroom toe.\n5. Leg de bloemkool in de saus en laat nog 15 min sudderen.\n6. Serveer met rijst en naan.","cats":["Soepen & Stoofpotten","Vega"],"img":"","added":60},{"title":"Omgekeerde perentaart","text":"Omgekeerde perentaart\n\n3 peren, 150 gram boter, 150 gram suiker\n2 eieren, 150 gram bloem, 1 tl bakpoeder\n1 tl vanille, 2 el bruine suiker, kaneel\n\n1. Karameliseer de bruine suiker in de taartvorm.\n2. Schil en halveer de peren en leg ze op de karamel.\n3. Klop boter en suiker, voeg eieren, bloem en bakpoeder toe.\n4. Giet het beslag over de peren.\n5. Bak op 175°C gedurende 35-40 min.\n6. Keer de taart om direct na het bakken.","cats":["Bakken & Desserts","Vega"],"img":"","added":61},{"title":"Broodje Aziatische zalm met avocado","text":"Brood, Zalm, Avocado, Ei, Sojasaus, Ketjap, Honing\n\n1. Marineer de zalm in sojasaus, ketjap en honing.\n2. Maak guacamole van de avocado.\n3. Bak of gril de zalm.\n4. Pocheer het ei.\n5. Serveer op brood met guac, zalm en gepocheerd ei.","cats":["Broodjes & Snacks","Simpel"],"img":"","added":62},{"title":"Halloumi, aubergine en krieltjes salade","text":"Salade met krieltjes, aubergine en halloumi\n\n400 gram krieltjes, 1 aubergine, 200 gram halloumi\nhandvol rucola, 50 gram zongedroogde tomaten\n2 el olijfolie, 1 citroen, zout + peper, verse basilicum\n\n1. Kook de krieltjes gaar en laat afkoelen.\n2. Snij de aubergine in blokjes en bak in olijfolie.\n3. Bak de halloumi goudbruin.\n4. Meng met rucola en tomaten.\n5. Besprenkel met citroendressing.","cats":["Salades","Vega"],"img":"","added":63}];
+
+let nextAdded = 64;
+
+const ALL_CATS = ['Pasta & Rijst','Bakken & Desserts','Salades','Soepen & Stoofpotten','Broodjes & Snacks','Hoofdgerechten','Vega','Simpel'];
+const CAT_COLORS = {'Pasta & Rijst':'#EEEDFE','Bakken & Desserts':'#FAEEDA','Salades':'#EAF3DE','Soepen & Stoofpotten':'#FAECE7','Broodjes & Snacks':'#FBEAF0','Hoofdgerechten':'#E6F1FB','Vega':'#E6F7EE','Simpel':'#FFF8E1'};
+
+let activeCategory = 'Alle';
+let editingIndex = null;
+
+// ── EMOJI ────────────────────────────────────────────────────────────────────
+function getEmoji(title) {
+  const t = title.toLowerCase();
+  if(t.includes('pasta')||t.includes('spaghetti')||t.includes('lasag')) return '🍝';
+  if(t.includes('risotto')) return '🫕';
+  if(t.includes('noedel')||t.includes('ramen')) return '🍜';
+  if(t.includes('taart')||t.includes('cake')) return '🎂';
+  if(t.includes('bananenbrood')) return '🍌';
+  if(t.includes('brood')&&!t.includes('broodje')) return '🍞';
+  if(t.includes('salade')) return '🥗';
+  if(t.includes('soep')) return '🍲';
+  if(t.includes('curry')||t.includes('rendang')||t.includes('stoof')) return '🥘';
+  if(t.includes('wrap')||t.includes('flatbread')||t.includes('broodje')||t.includes('tosti')||t.includes('toast')) return '🥪';
+  if(t.includes('gnocchi')) return '🫕';
+  if(t.includes('shakshuka')||t.includes('frittata')) return '🍳';
+  if(t.includes('halloumi')) return '🧀';
+  if(t.includes('garnalen')||t.includes('zalm')||t.includes('vis')||t.includes('ceviche')) return '🐟';
+  if(t.includes('kip')||t.includes('chicken')) return '🍗';
+  if(t.includes('tofu')) return '🥢';
+  if(t.includes('pompoen')) return '🎃';
+  if(t.includes('bloemkool')) return '🥦';
+  if(t.includes('avocado')) return '🥑';
+  if(t.includes('couscous')) return '🫙';
+  return '🍽️';
+}
+
+// ── CATEGORY BAR ─────────────────────────────────────────────────────────────
+function renderCats() {
+  const allCats = ['Alle', ...ALL_CATS];
+  document.getElementById('catsBar').innerHTML = allCats.map(c =>
+    `<button class="cat-btn${activeCategory===c?' active':''}" onclick="setCategory('${c}')">${c==='Vega'?'🌿 '+c:c==='Simpel'?'⚡ '+c:c}</button>`
+  ).join('');
+}
+
+function setCategory(cat) {
+  activeCategory = cat;
+  document.getElementById('searchInput').value = '';
+  renderCats();
+  renderGrid();
+}
+
+// ── GRID ─────────────────────────────────────────────────────────────────────
+function filterRecipes() {
+  activeCategory = 'Alle';
+  renderCats();
+  renderGrid();
+}
+
+function getSorted(arr) {
+  const sort = document.getElementById('sortSelect').value;
+  const copy = [...arr];
+  if(sort==='az') copy.sort((a,b)=>a.title.localeCompare(b.title,'nl'));
+  else if(sort==='za') copy.sort((a,b)=>b.title.localeCompare(a.title,'nl'));
+  else if(sort==='cat') copy.sort((a,b)=>(a.cats[0]||'').localeCompare(b.cats[0]||'','nl'));
+  else if(sort==='newest') copy.sort((a,b)=>(b.added||0)-(a.added||0));
+  return copy;
+}
+
+function renderGrid() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = RECIPES.filter(r => {
+    const matchCat = activeCategory==='Alle' || (r.cats||[]).includes(activeCategory);
+    const matchQ = !q || r.title.toLowerCase().includes(q) || (r.text||'').toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+  filtered = getSorted(filtered);
+
+  const count = filtered.length;
+  document.getElementById('sectionTitle').textContent = activeCategory==='Alle' ? 'Alle recepten' : activeCategory;
+  document.getElementById('recipeCount').textContent = count+' recepten';
+  document.getElementById('navCount').textContent = RECIPES.length+' recepten';
+  document.getElementById('heroCount').textContent = RECIPES.length;
+
+  const grid = document.getElementById('recipeGrid');
+  if(!filtered.length) { grid.innerHTML='<div class="no-results">Geen recepten gevonden 🔍</div>'; return; }
+
+  grid.innerHTML = filtered.map(r => {
+    const idx = RECIPES.indexOf(r);
+    const emoji = getEmoji(r.title);
+    const primaryCat = (r.cats&&r.cats[0]) || 'Hoofdgerechten';
+    const bg = CAT_COLORS[primaryCat] || '#EEEDFE';
+    const catTags = (r.cats||[]).slice(0,2).map(c=>
+      `<span style="font-size:9px;background:${CAT_COLORS[c]||'#eee'};padding:2px 7px;border-radius:999px;color:#555">${c}</span>`
+    ).join('');
+    return `<div class="card" onclick="openDetail(${idx})">
+      <div class="card-img" style="background:${bg}">
+        ${r.img ? `<img src="${r.img}" alt="${r.title}">` : ''}
+        <span style="position:relative;z-index:1${r.img?';display:none':''}">${emoji}</span>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">${catTags}</div>
+        <div class="card-title">${r.title}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── DETAIL MODAL ─────────────────────────────────────────────────────────────
+function openDetail(idx) {
+  const r = RECIPES[idx];
+  const emoji = getEmoji(r.title);
+  const catBadges = (r.cats||[]).map(c=>
+    `<span class="modal-tag" style="margin-right:4px;background:${CAT_COLORS[c]||'#EEEDFE'}">${c}</span>`
+  ).join('');
+  document.getElementById('detailContent').innerHTML = `
+    ${r.img ? `<img src="${r.img}" alt="${r.title}" class="modal-hero-img">` : `<div class="modal-emoji">${emoji}</div>`}
+    <div style="margin-bottom:10px">${catBadges}</div>
+    <div class="modal-title">${r.title}</div>
+    <div class="modal-text">${r.text || 'Geen inhoud beschikbaar.'}</div>
+    <div class="modal-actions">
+      <label class="modal-btn" style="cursor:pointer">
+        📷 Foto toevoegen
+        <input type="file" accept="image/*" style="display:none" onchange="handleRecipeImgUpload(event,${idx})">
+      </label>
+      <button class="modal-btn" onclick="openEditModal(${idx})">✏️ Bewerken</button>
+      <button class="modal-btn danger" onclick="deleteRecipe(${idx})">🗑️ Verwijderen</button>
+    </div>
+  `;
+  document.getElementById('detailOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function handleRecipeImgUpload(e, idx) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    RECIPES[idx].img = ev.target.result;
+    closeDetail();
+    renderGrid();
+    openDetail(idx);
+    showToast('📷 Foto opgeslagen!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function deleteRecipe(idx) {
+  if(!confirm(`"${RECIPES[idx].title}" verwijderen?`)) return;
+  RECIPES.splice(idx,1);
+  closeDetail();
+  renderGrid();
+  showToast('🗑️ Recept verwijderd');
+}
+
+function closeDetail() { document.getElementById('detailOverlay').classList.remove('open'); document.body.style.overflow=''; }
+function closeDetailOutside(e) { if(e.target===document.getElementById('detailOverlay')) closeDetail(); }
+
+// ── ADD / EDIT MODAL ──────────────────────────────────────────────────────────
+function buildCatCheckboxes(selectedCats=[]) {
+  document.getElementById('fCatBoxes').innerHTML = ALL_CATS.map(c =>
+    `<input type="checkbox" class="cat-check" id="cc_${c}" value="${c}" ${selectedCats.includes(c)?'checked':''}>
+     <label class="cat-check-label" for="cc_${c}">${c}</label>`
+  ).join('');
+}
+
+function openAddModal() {
+  editingIndex = null;
+  document.getElementById('formTitle').textContent = 'Nieuw recept toevoegen';
+  document.getElementById('fTitle').value='';
+  document.getElementById('fText').value='';
+  document.getElementById('fImgPreview').src='';
+  document.getElementById('fImgPreview').classList.remove('visible');
+  buildCatCheckboxes();
+  document.getElementById('formOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function openEditModal(idx) {
+  editingIndex = idx;
+  const r = RECIPES[idx];
+  document.getElementById('formTitle').textContent = 'Recept bewerken';
+  document.getElementById('fTitle').value = r.title;
+  document.getElementById('fText').value = r.text||'';
+  if(r.img) {
+    document.getElementById('fImgPreview').src=r.img;
+    document.getElementById('fImgPreview').classList.add('visible');
+  } else {
+    document.getElementById('fImgPreview').classList.remove('visible');
+  }
+  buildCatCheckboxes(r.cats||[]);
+  closeDetail();
+  document.getElementById('formOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function handleFormImgUpload(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('fImgPreview').src=ev.target.result;
+    document.getElementById('fImgPreview').classList.add('visible');
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveRecipe() {
+  const title = document.getElementById('fTitle').value.trim();
+  if(!title) { alert('Vul een naam in voor het recept.'); return; }
+  const text = document.getElementById('fText').value.trim();
+  const img = document.getElementById('fImgPreview').src.startsWith('data:') ? document.getElementById('fImgPreview').src : (editingIndex!==null ? RECIPES[editingIndex].img : '');
+  const cats = [...document.querySelectorAll('.cat-check:checked')].map(el=>el.value);
+
+  if(editingIndex !== null) {
+    RECIPES[editingIndex] = {...RECIPES[editingIndex], title, text, img, cats};
+    showToast('✅ Recept bijgewerkt!');
+  } else {
+    RECIPES.push({title, text, img: img||'', cats, added: nextAdded++});
+    showToast('✅ Recept toegevoegd!');
+  }
+  closeForm();
+  renderGrid();
+}
+
+function closeForm() { document.getElementById('formOverlay').classList.remove('open'); document.body.style.overflow=''; }
+function closeFormOutside(e) { if(e.target===document.getElementById('formOverlay')) closeForm(); }
+
+// ── HERO IMAGE ────────────────────────────────────────────────────────────────
+function triggerHeroUpload() { document.getElementById('heroFileInput').click(); }
+
+function handleHeroUpload(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('heroImg');
+    img.src = ev.target.result;
+    img.style.display='block';
+    document.getElementById('heroEmoji').style.display='none';
+    showToast('🖼️ Hoofdfoto gewijzigd!');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') { closeDetail(); closeForm(); }
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderCats();
+renderGrid();
+</script>
+</body>
+</html>
